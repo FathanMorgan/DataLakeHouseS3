@@ -2,9 +2,7 @@
 
 **Nama:** Muhammad Khaifathan Sophan  
 **NIM:** 267110002  
-**Program:** Magister Teknologi Informasi, Fakultas Teknologi Informasi – UTDI  
-**Lecture notes:** Dr. Bambang Purnomosidi D. P.  
-**Tanggal pengerjaan:** 1 Desember 2026
+**Matakuliah:** Data Lakehouse
 
 Repo ini berisi catatan pengerjaan tiga lecture notes pertemuan 08. Isinya kode, perintah yang dijalankan, dan output aslinya.
 
