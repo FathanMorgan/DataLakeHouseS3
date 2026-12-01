@@ -1,0 +1,37 @@
+$ python write.py
+Argument - Apache Parquet file name needed
+$ python write.py data-01.parquet
+$ python write.py data-01.parquet
+The path 'data-01.parquet' exists. Exit
+$ python write.py data-02.parquet
+$ file data-01.parquet
+data-01.parquet: Apache Parquet
+$ file data-02.parquet
+data-02.parquet: Apache Parquet
+$ ls -la data-01.parquet data-02.parquet
+-rw-r--r-- 1 root root 745 Dec  1 20:19 data-01.parquet
+-rw-r--r-- 1 root root 745 Dec  1 20:19 data-02.parquet
+$ python read.py
+Argument - Apache Parquet file name needed
+$ python read.py data-01.parquet
+   col1 col2
+0     1    A
+1     2    B
+2     3    C
+$ python read.py data-03.parquet
+File data-03.parquet does not exist. Exit
+$ python read.py data-02.parquet
+   col1 col2
+0     1    A
+1     2    B
+2     3    C
+$ python -c import pyarrow.parquet as pq; print(pq.read_schema('data-01.parquet')); print(pq.ParquetFile('data-01.parquet').metadata)
+col1: int64
+col2: string
+<pyarrow._parquet.FileMetaData object at 0x7f5e528f3f60>
+  created_by: parquet-cpp-arrow version 24.0.0
+  num_columns: 2
+  num_rows: 3
+  num_row_groups: 1
+  format_version: 2.6
+  serialized_size: 549

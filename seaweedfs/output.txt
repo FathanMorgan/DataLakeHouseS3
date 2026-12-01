@@ -1,0 +1,13 @@
+$ python upload-resources.py ../resources
+upload: employees.json (130 B)
+upload: nl_stations.csv (62408 B)
+upload: people.json (73 B)
+upload: users.orc (547 B)
+upload: users.parquet (615 B)
+$ python list-in-bucket.py
+Bucket Name: my-bucket
+employees.json
+nl_stations.csv
+people.json
+users.orc
+users.parquet

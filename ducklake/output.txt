@@ -1,0 +1,111 @@
+-- DuckLake: Open Table Format + Catalog (lecture notes 08)
+-- Dijalankan dari direktori ducklake/:  duckdb < ducklake.sql
+.timer on
+
+-- 1. Instalasi
+--    Di laptop: INSTALL ducklake;  (unduh dari extensions.duckdb.org)
+--    Di workspace ini extensions.duckdb.org diblokir, jadi extension diambil dari
+--    paket PyPI duckdb-extension-ducklake lalu di-INSTALL dari file lokal.
+INSTALL '.venv/lib/python3.13/site-packages/duckdb_extension_ducklake/extensions/v2.0.0/ducklake.duckdb_extension';
+Run Time (s): real 0.000 user 0.000338 sys 0.000097
+LOAD ducklake;
+Run Time (s): real 0.132 user 0.219899 sys 0.012095
+
+-- 2. Buat dan aktifkan database
+ATTACH 'ducklake:my_ducklake.ducklake' AS my_ducklake (AUTOMATIC_MIGRATION);
+Run Time (s): real 0.028 user 0.024478 sys 0.000298
+USE my_ducklake;
+Run Time (s): real 0.039 user 0.029982 sys 0.012257
+
+-- 3. Buat tabel kemudian isi dengan data dari file CSV
+--    Asli: FROM 'https://blobs.duckdb.org/nl_stations.csv'
+--    (host diblokir di workspace; file yang sama dibaca dari lokal)
+CREATE TABLE nl_train_stations AS
+    FROM '../resources/nl_stations.csv';
+Run Time (s): real 0.082 user 0.065596 sys 0.012853
+
+-- 4. Lihat file parquet yang dihasilkan
+FROM glob('my_ducklake.ducklake.files/**/*');
+┌─────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                                  file                                                   │
+│                                                 varchar                                                 │
+├─────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ my_ducklake.ducklake.files/main/nl_train_stations/ducklake-01a231d8-7a6c-7f76-835e-31b3ecb02bb5.parquet │
+└─────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+Run Time (s): real 0.034 user 0.038734 sys 0.000000
+
+-- 5. Query data di file parquet tersebut
+FROM 'my_ducklake.ducklake.files/**/*.parquet' LIMIT 10;
+┌───────┬─────────┬─────────┬────────────┬──────────────────┬───────────────────────────┬───────────────────────────┬─────────┬───────────────────────────┬─────────────────┬─────────────────┐
+│  id   │  code   │   uic   │ name_short │   name_medium    │         name_long         │           slug            │ country │           type            │     geo_lat     │     geo_lng     │
+│ int64 │ varchar │  int64  │  varchar   │     varchar      │          varchar          │          varchar          │ varchar │          varchar          │     double      │     double      │
+├───────┼─────────┼─────────┼────────────┼──────────────────┼───────────────────────────┼───────────────────────────┼─────────┼───────────────────────────┼─────────────────┼─────────────────┤
+│   266 │ HT      │ 8400319 │ Den Bosch  │ 's-Hertogenbosch │ 's-Hertogenbosch          │ s-hertogenbosch           │ NL      │ knooppuntIntercitystation │        51.69048 │         5.29362 │
+│   269 │ HTO     │ 8400320 │ Dn Bosch O │ 's-Hertogenb. O. │ 's-Hertogenbosch Oost     │ s-hertogenbosch-oost      │ NL      │ stoptreinstation          │ 51.700553894043 │ 5.3183331489563 │
+│   227 │ HDE     │ 8400388 │ 't Harde   │ 't Harde         │ 't Harde                  │ t-harde                   │ NL      │ stoptreinstation          │      52.4091682 │        5.893611 │
+│     8 │ AHBF    │ 8015345 │ Aachen     │ Aachen Hbf       │ Aachen Hbf                │ aachen-hbf                │ D       │ knooppuntIntercitystation │         50.7678 │        6.091499 │
+│   818 │ AW      │ 8015199 │ Aachen W   │ Aachen West      │ Aachen West               │ aachen-west               │ D       │ stoptreinstation          │        50.78036 │        6.070715 │
+│    51 │ ATN     │ 8400045 │ Aalten     │ Aalten           │ Aalten                    │ aalten                    │ NL      │ stoptreinstation          │ 51.921326524551 │ 6.5786272287369 │
+│     5 │ AC      │ 8400047 │ Abcoude    │ Abcoude          │ Abcoude                   │ abcoude                   │ NL      │ stoptreinstation          │         52.2785 │           4.977 │
+│   550 │ EAHS    │ 8021123 │ Ahaus      │ Ahaus            │ Ahaus                     │ ahaus                     │ D       │ stoptreinstation          │ 52.079796120944 │ 7.0163583755493 │
+│    12 │ AIME    │ 8774176 │ Aime-la-Pl │ Aime-la-Plagne   │ Aime-la-Plagne            │ aime-la-plagne            │ F       │ intercitystation          │        45.55438 │         6.64869 │
+│   819 │ ACDG    │ 8727149 │ Airport dG │ Airport deGaulle │ Airport Charles de Gaulle │ airport-charles-de-gaulle │ F       │ knooppuntIntercitystation │       49.004048 │        2.571133 │
+└───────┴─────────┴─────────┴────────────┴──────────────────┴───────────────────────────┴───────────────────────────┴─────────┴───────────────────────────┴─────────────────┴─────────────────┘
+  10 rows                                                                                                                                                                          11 columns
+Run Time (s): real 0.007 user 0.005991 sys 0.000344
+
+-- 6. Update data
+UPDATE nl_train_stations
+    SET name_long = 'Johan Cruijff ArenA'
+    WHERE code = 'ASB';
+Run Time (s): real 0.046 user 0.045605 sys 0.004596
+SELECT name_long
+    FROM nl_train_stations
+    WHERE code = 'ASB';
+┌─────────────────────┐
+│      name_long      │
+│       varchar       │
+├─────────────────────┤
+│ Johan Cruijff ArenA │
+└─────────────────────┘
+Run Time (s): real 0.014 user 0.016061 sys 0.000000
+
+-- 7. Lihat snapshots perubahan
+FROM my_ducklake.snapshots();
+┌─────────────┬───────────────────────────────┬────────────────┬─────────────────────────────────────────────────────────────────────┬─────────┬────────────────┬───────────────────┐
+│ snapshot_id │         snapshot_time         │ schema_version │                               changes                               │ author  │ commit_message │ commit_extra_info │
+│    int64    │   timestamp with time zone    │     int64      │                       map(varchar, varchar[])                       │ varchar │    varchar     │      varchar      │
+├─────────────┼───────────────────────────────┼────────────────┼─────────────────────────────────────────────────────────────────────┼─────────┼────────────────┼───────────────────┤
+│           0 │ 2026-12-01 20:43:20.334576+07 │              0 │ {schemas_created=[main]}                                            │ NULL    │ NULL           │ NULL              │
+│           1 │ 2026-12-01 20:43:20.400769+07 │              1 │ {tables_created=[main.nl_train_stations], tables_inserted_into=[1]} │ NULL    │ NULL           │ NULL              │
+│           2 │ 2026-12-01 20:43:20.524089+07 │              1 │ {inlined_insert=[1], inlined_delete=[1]}                            │ NULL    │ NULL           │ NULL              │
+└─────────────┴───────────────────────────────┴────────────────┴─────────────────────────────────────────────────────────────────────┴─────────┴────────────────┴───────────────────┘
+Run Time (s): real 0.006 user 0.006520 sys 0.000142
+
+-- 8. Melihat data pada snapshot tertentu (time travel)
+SELECT name_long
+    FROM nl_train_stations AT (VERSION => 1)
+    WHERE code = 'ASB';
+┌─────────────────────────┐
+│        name_long        │
+│         varchar         │
+├─────────────────────────┤
+│ Amsterdam Bijlmer ArenA │
+└─────────────────────────┘
+Run Time (s): real 0.014 user 0.009459 sys 0.004369
+SELECT name_long
+    FROM nl_train_stations AT (VERSION => 2)
+    WHERE code = 'ASB';
+┌─────────────────────┐
+│      name_long      │
+│       varchar       │
+├─────────────────────┤
+│ Johan Cruijff ArenA │
+└─────────────────────┘
+Run Time (s): real 0.012 user 0.009381 sys 0.004373
+
+-- Menutup database
+USE memory;
+Run Time (s): real 0.003 user 0.002528 sys 0.000301
+DETACH my_ducklake;
+Run Time (s): real 0.023 user 0.005992 sys 0.008255
