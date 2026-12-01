@@ -32,7 +32,7 @@ kuliah-08/
 cd parquet
 uv venv
 source .venv/bin/activate
-uv pip install -r requirements.txt   # numpy 2.4.6, pandas 3.0.3, pyarrow 24.0.0, ...
+uv pip install -r requirements.txt 
 ```
 
 ### Yang dikerjakan
@@ -73,7 +73,6 @@ Ukuran file (745 byte) dan isi DataFrame sama dengan di lecture notes. Untuk tam
 ### Langkah sesuai lecture notes (untuk dijalankan di laptop)
 
 ```bash
-# download linux_amd64_full.tar.gz dari https://github.com/seaweedfs/seaweedfs/releases
 tar -xvf linux_amd64_full.tar.gz
 mkdir data
 AWS_ACCESS_KEY_ID=admin AWS_SECRET_ACCESS_KEY=secret S3_BUCKET=my-bucket ./weed mini -dir=./data
