@@ -12,14 +12,14 @@ Repo ini berisi catatan pengerjaan tiga lecture notes pertemuan 08. Isinya kode,
 | SeaweedFS untuk S3 Object Storage – Akses Menggunakan Python | [`seaweedfs/`](seaweedfs/) | Selesai; server S3 diganti moto (lihat catatan) |
 | DuckLake: Open Table Format + Catalog | [`ducklake/`](ducklake/) | Selesai, langkah 1–8 dan penutupan database |
 
-Lingkungan: Linux x86_64, Python 3.13, `uv` 0.11 untuk virtual env (sesuai anjuran lecture notes).
+Lingkungan: Linux x86_64, Python 3.13, `uv` 0.11 untuk virtual env.
 
 ```
 kuliah-08/
-├── resources/            # file yang di-upload ke bucket S3 & sumber CSV DuckLake
-├── parquet/              # write.py, read.py, data-01/02.parquet, output.txt
-├── seaweedfs/            # list-in-bucket.py, upload-resources.py, output.txt
-└── ducklake/             # ducklake.sql, katalog + file parquet hasil, output.txt
+├── resources/            
+├── parquet/              
+├── seaweedfs/            
+└── ducklake/             
 ```
 
 ---
@@ -76,7 +76,6 @@ Ukuran file (745 byte) dan isi DataFrame sama dengan di lecture notes. Untuk tam
 tar -xvf linux_amd64_full.tar.gz
 mkdir data
 AWS_ACCESS_KEY_ID=admin AWS_SECRET_ACCESS_KEY=secret S3_BUCKET=my-bucket ./weed mini -dir=./data
-# S3 Endpoint: http://<ip>:8333, Admin UI: http://<ip>:23646
 ```
 
 Upload file `resources/` lewat Admin UI (**Buckets → my-bucket → Upload**), lalu jalankan `python list-in-bucket.py`.
@@ -121,8 +120,8 @@ Lecture notes memasang DuckDB CLI lewat `curl https://install.duckdb.org | sh` (
 ```bash
 cd ducklake
 uv venv && source .venv/bin/activate
-uv pip install -r requirements.txt   # duckdb 2.0.0, duckdb-cli 2.0.0, duckdb-extension-ducklake 2.0.0
-duckdb --version                      # v2.0.0 (Cyanoptera) d54cbbe3df
+uv pip install -r requirements.txt   
+duckdb --version                    
 ```
 
 Seluruh langkah ada di [`ducklake/ducklake.sql`](ducklake/ducklake.sql) dan dijalankan dengan `duckdb -echo < ducklake.sql`. Output lengkapnya ada di [`ducklake/output.txt`](ducklake/output.txt).
